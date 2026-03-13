@@ -59,16 +59,19 @@ def guess_key_size(cipher:bytes, keysize:int)-> float:
     # we normalize it by the key size
     norm_ham = [distance/keysize for distance in ham_dist ]
     # we average them for our 8 blocks
-    aver_ham = sum(norm_ham)/8
+    aver_ham = sum(norm_ham)/len(norm_ham)
     return aver_ham
 
 
 def break_repeating(cipher:bytes) -> dict:
     
-    for key in range(2,40):
-        print(key)
-        print(guess_key_size(cipher,key))
-
+    # for key in range(2,40):
+    #     print(key)
+    #     print(guess_key_size(cipher,key))
+    best_guess= [guess_key_size(cipher,key) for key in range(2,40)]
+    print(best_guess)
+    best_guess=min(best_guess)
+    print(best_guess)
 
 
 
