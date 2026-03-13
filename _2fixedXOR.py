@@ -1,3 +1,5 @@
+# Originally I returned a string , which causes a lot of problems later
+# So we will returtn bytes
 
 def fixedXOR(cipher:bytes, key:bytes)->str:
     result = []
@@ -5,9 +7,10 @@ def fixedXOR(cipher:bytes, key:bytes)->str:
     for c,k in zip(cipher, key):
         # we slice '0x' from the hex string right away
         res = hex(c ^ k)[2:]
-        result.append(res)        
-    return ''.join(result)
-
+        result.append(res)
+    
+    result =  ''.join(result)
+    return bytes.fromhex(result)
 def fixedXOR_short(string:str, key:str)->str:
 
     # 1 convert the strnig 
@@ -17,10 +20,21 @@ def fixedXOR_short(string:str, key:str)->str:
 
  
     
-def fixedXOR_s(cipher:bytes, key: bytes) -> str:
+def fixedXOR_s(cipher:bytes, key: bytes) -> bytes:
 
-    return ''.join([hex(c^k)[2:]for c,k in zip (cipher, key)])
+    return bytes.fromhex(''.join([hex(c^k)[2:]for c,k in zip (cipher, key)]))
 
+# okay another major problem is
+# that I did a lot of unneccessary conversion
+def fixedXOR_2(cipher:bytes, key:bytes) -> bytes:
+    result = []
+    for c,k in zip (cipher,key):
+        res = c ^ k
+        result.append(res)
+    return
+
+def fixedXOR_2_short(cipher:bytes, key:bytes) -> bytes:
+    return bytes([c^k for c,k in zip(cipher,key)])
 
 if __name__ == "__main__":
     cipher = '1c0111001f010100061a024b53535009181c'
@@ -31,7 +45,6 @@ if __name__ == "__main__":
     byte_cipher = bytes.fromhex(cipher)
     byte_key = bytes.fromhex(key)
 
-    # result = fixedXOR(byte_cipher,byte_key)
-
-    result = fixedXOR_s(byte_cipher,byte_key)
+    result = fixedXOR_2_short(byte_cipher,byte_key)
+    # result = fixedXOR_s(byte_cipher,byte_key)
     print(result)
