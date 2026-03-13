@@ -14,6 +14,9 @@ def repeating_xor(text:bytes, key:bytes) -> bytes:
     result = ''.join([fixedXOR_2_short(chunk,key).hex() for chunk in chunks])
     return result
 
+
+
+
 if __name__ == "__main__":
     bytes_text = b'''Burning 'em, if you ain't quick and nimble\nI go crazy when I hear a cymbal'''
     expected_blob = '''0b3637272a2b2e63622c2e69692a23693a2a3c6324202d623d63343c2a26226324272765272

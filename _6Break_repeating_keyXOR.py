@@ -1,5 +1,6 @@
 from _3singleByteXOR import single_byte_xor_2
 import base64
+from itertools import cycle
 
 # file read function that gives us 
 # byte string from the b64 encoded text
@@ -44,7 +45,33 @@ def bit_operations(a_num,b_num):
     xor_string = bin(a_num^b_num)[2:]
     count = xor_string.count('1')
     return count 
- 
+
+
+def guess_key_size(cipher:bytes, keysize:int)-> float:
+
+    # we need to get the key size the  
+    # challenge fixes it between 2 to 40
+    # we use as length of the cipher text to caluclate hamming distance 8*times the keysize
+    # split cipher into chunks
+    chunks = [cipher[i:i+keysize] for i in range(0,keysize*8,keysize)]
+    # caculate hamming distance between chunks
+    ham_dist = [cal_hamming_distance(chunks[i],chunks[i+1]) for i in range(len(chunks)-1)]
+    # we normalize it by the key size
+    norm_ham = [distance/keysize for distance in ham_dist ]
+    # we average them for our 8 blocks
+    aver_ham = sum(norm_ham)/8
+    return aver_ham
+
+
+def break_repeating(cipher:bytes) -> dict:
+    
+    for key in range(2,40):
+        print(key)
+        print(guess_key_size(cipher,key))
+
+
+
+
 if __name__ == "__main__":
     # We read the file and decode the b64 to 
     # bytes
@@ -55,5 +82,10 @@ if __name__ == "__main__":
     # 'The hamming distance is just the number of differing bit'
     string1 = b'this is a test'
     string2 = b'wokka wokka!!!'
-    test = cal_hamming_distance(string1,string2)
-    print(f'The hamming distance of the test strings is:{test}')
+    # test = cal_hamming_distance(string1,string2)
+    # print(f'The hamming distance of the test strings is:{test}')
+    # The challenge is setting the keysize from 2 to 40
+    plain = break_repeating(cipher_text)
+    print(plain)
+
+
