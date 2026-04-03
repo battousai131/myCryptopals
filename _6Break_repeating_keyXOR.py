@@ -1,6 +1,6 @@
 from _3singleByteXOR import single_byte_xor_2
 import base64
-from itertools import cycle
+from itertools import cycle, combinations
 
 # file read function that gives us 
 # byte string from the b64 encoded text
@@ -51,11 +51,17 @@ def guess_key_size(cipher:bytes, keysize:int)-> float:
 
     # we need to get the key size the  
     # challenge fixes it between 2 to 40
-    # we use as length of the cipher text to caluclate hamming distance 8*times the keysize
+    # we use as length of the cipher text to caluclate hamming distance 4*times the keysize (4 keys are enough)
     # split cipher into chunks
-    chunks = [cipher[i:i+keysize] for i in range(0,keysize*8,keysize)]
+    # print(cipher)
+    chunks = [cipher[i:i+keysize] for i in range(0,keysize*4,keysize)]
+    
+    # this is probably causing the problem since we do not calculate every possibility but only between to adjascent bit_operations
     # caculate hamming distance between chunks
-    ham_dist = [cal_hamming_distance(chunks[i],chunks[i+1]) for i in range(len(chunks)-1)]
+    # ham_dist = [cal_hamming_distance(chunks[i],chunks[i+1]) for i in range(len(chunks)-1)]
+    # print(ham_dist)
+    ham_dist = [cal_hamming_distance(chunk_a,chunk_b) for chunk_a,chunk_b in combinations(chunks,2)]
+    print(ham_dist)
     # we normalize it by the key size
     norm_ham = [distance/keysize for distance in ham_dist ]
     # we average them for our 8 blocks
@@ -85,9 +91,14 @@ if __name__ == "__main__":
     # 'The hamming distance is just the number of differing bit'
     string1 = b'this is a test'
     string2 = b'wokka wokka!!!'
-    # test = cal_hamming_distance(string1,string2)
-    # print(f'The hamming distance of the test strings is:{test}')
+    test = cal_hamming_distance(string1,string2)
+    print(f'The hamming distance of the test strings is:{test}')
     # The challenge is setting the keysize from 2 to 40
+    
+
+
+
+
     plain = break_repeating(cipher_text)
     print(plain)
 
