@@ -61,9 +61,10 @@ def guess_key_size(cipher:bytes, keysize:int)-> float:
     # ham_dist = [cal_hamming_distance(chunks[i],chunks[i+1]) for i in range(len(chunks)-1)]
     # print(ham_dist)
     ham_dist = [cal_hamming_distance(chunk_a,chunk_b) for chunk_a,chunk_b in combinations(chunks,2)]
-    print(ham_dist)
+    # print(ham_dist)
     # we normalize it by the key size
     norm_ham = [distance/keysize for distance in ham_dist ]
+    
     # we average them for our 8 blocks
     aver_ham = sum(norm_ham)/len(norm_ham)
     return aver_ham
