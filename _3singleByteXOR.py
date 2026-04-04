@@ -8,9 +8,17 @@ weights = {
     's':6,'r':6,'h':5,'l':4
 }
 
-weights_int = {
-    101: 12, 116: 9, 97: 8, 111: 7, 105: 7, 110: 7,
-    115: 6, 114: 6, 104: 5, 108: 4
+# weights_int = {
+#     101: 12, 116: 9, 97: 8, 111: 7, 105: 7, 110: 7,
+#     115: 6, 114: 6, 104: 5, 108: 4
+# }
+weights = {
+    ' ': 15,  
+    'e': 12, 't': 9, 'a': 8, 'o': 7, 'i': 7, 'n': 7,
+    's': 6,  'r': 6, 'h': 5, 'l': 4, 'd': 4, 'c': 3,
+    'u': 3,  'm': 3, 'f': 2, 'p': 2, 'g': 2, 'w': 2,
+    'y': 2,  'b': 1, 'v': 1, 'k': 1, 'x': 1, 'j': 1,
+    'q': 1,  'z': 1
 }
 
 def single_byte_xor(string:bytes)-> dict:
@@ -73,7 +81,7 @@ def single_byte_xor_2(cipher:bytes)-> dict:
         # print(key)
         decipher_bytes = fixedXOR_2_short(cipher, key)
         # print(decipher_bytes)
-        score = score_text_byte(decipher_bytes, weights_int)
+        score = score_text_byte(decipher_bytes, weights)
 
 
         if score > high_score:
@@ -115,7 +123,7 @@ def score_text(string:str, weights:dict) -> int:
         score += weights.get(c,0)
     return score
 def score_text_byte(decipher:bytes, weights:dict) -> int:
-    return sum(weights.get(b, 0) for b in decipher)
+    return sum(weights.get(chr(b).lower(), 0) for b in decipher)
 
 
 if __name__ == "__main__":

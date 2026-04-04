@@ -47,13 +47,22 @@ def guess_key_size(cipher:bytes, keysize:int) -> dict:
 
 def transpose_cipher(cipher:bytes, keysize:int) -> list:
     print(cipher) 
-    cipher_chunks_keysize = [cipher[i:i+keysize] for i in range(0, len(cipher),keysize)]
-    print(len(cipher_chunks_keysize[0]))
-    print(f'this are your chunks: {cipher_chunks_keysize}\n')
+    cipher_chunks = [cipher[i:i+keysize] for i in range(0, len(cipher),keysize)]
+    print(len(cipher_chunks[0]))
+    print(f'this are your chunks: {cipher_chunks}\n')
     # we need a list of lists
-    cipher_list = []
-    for element in cipher_chunks_keysize:
-            cipher_list.append(list(element))
+    cipher_list = [list(chunk) for chunk in cipher_chunks]
+
+    # we check for padding and add it if needed
+    for block in reversed(cipher_list):
+        # print(list(block))
+        if len(block) < keysize:
+            print(f'there is block with the wrong length')
+            block += [0] * (keysize -len(block))
+            cipher_list[-1] = block
+    
+
+    print(f'the length of the cipher list of lists is :{len(cipher_list)}\n \n')
     print(f'This is the cipher list in a list: \n {cipher_list}\n \n')
     # the * is key to unpack the list of lists
     transposed = [bytes(x) for x in zip (*cipher_list)]
@@ -75,9 +84,25 @@ def break_repeating(cipher:bytes) -> dict:
     print(best_guess)
     # Transpose the cipher text
     transposed = transpose_cipher(cipher, best_guess['keysize'])
+    # we finally try to guess the actual key 
+    # for every piece of the cipher we can now calculate a simple 
+    # single byte xor
     
 
+    #
+    # for key_seg in transposed:
+    #     temp = chr(single_byte_xor_2(key_seg)['key'][0])
+    #     print(temp)
+    #     key = temp['key']
+    #     key = chr(key[0])
+    #     key += key
+    #     print(key)
+    #
+      
+    key = ''.join([chr(single_byte_xor_2(key_seg)['key'][0]) for key_seg in transposed])
+    print(key)    
 
+    
 
 
 
