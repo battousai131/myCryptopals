@@ -9,21 +9,6 @@ def load_input(path):
         return base64.b64decode(f.read())
 
 
-# 'The hamming distance is just the number of differing bit'
-#   01010000
-#   11111111
-#   Divide and conquer
-#   0101
-#   1111
-#   D and c
-#   01
-#   11
-#   D and C 
-#   0           ---> 
-#   1           --->  single_byte_xor_2
-
-
-
 
 def cal_hamming_distance(string1:bytes, string2:bytes)-> int:
     if len(string1)!= len(string2):
@@ -32,7 +17,7 @@ def cal_hamming_distance(string1:bytes, string2:bytes)-> int:
     # maybe we have to add a check for even 
     return sum([bit_operations(letter1, letter2) for letter1,letter2 in zip (string1,string2)])
 
-
+# counts the number of 1 bits
 def bit_operations(a_num,b_num):
 
     # we do it manually first
@@ -47,38 +32,52 @@ def bit_operations(a_num,b_num):
     return count 
 
 
-def guess_key_size(cipher:bytes, keysize:int)-> float:
-
-    # we need to get the key size the  
-    # challenge fixes it between 2 to 40
-    # we use as length of the cipher text to caluclate hamming distance 4*times the keysize (4 keys are enough)
-    # split cipher into chunks
-    # print(cipher)
+# guesses the size of the key
+def guess_key_size(cipher:bytes, keysize:int) -> dict:
+    
     chunks = [cipher[i:i+keysize] for i in range(0,keysize*4,keysize)]
     
-    # this is probably causing the problem since we do not calculate every possibility but only between to adjascent bit_operations
-    # caculate hamming distance between chunks
-    # ham_dist = [cal_hamming_distance(chunks[i],chunks[i+1]) for i in range(len(chunks)-1)]
-    # print(ham_dist)
     ham_dist = [cal_hamming_distance(chunk_a,chunk_b) for chunk_a,chunk_b in combinations(chunks,2)]
-    # print(ham_dist)
-    # we normalize it by the key size
-    norm_ham = [distance/keysize for distance in ham_dist ]
-    
-    # we average them for our 8 blocks
-    aver_ham = sum(norm_ham)/len(norm_ham)
-    return aver_ham
 
+    norm_ham = [distance/keysize for distance in ham_dist ]
+
+    aver_ham = sum(norm_ham)/len(norm_ham)
+    keyobject = {'keysize':keysize, 'keyscore':aver_ham}
+    return keyobject
+
+def transpose_cipher(cipher:bytes, keysize:int) -> list:
+    print(cipher) 
+    cipher_chunks_keysize = [cipher[i:i+keysize] for i in range(0, len(cipher),keysize)]
+    print(len(cipher_chunks_keysize[0]))
+    print(f'this are your chunks: {cipher_chunks_keysize}\n')
+    # we need a list of lists
+    cipher_list = []
+    for element in cipher_chunks_keysize:
+            cipher_list.append(list(element))
+    print(f'This is the cipher list in a list: \n {cipher_list}\n \n')
+    # the * is key to unpack the list of lists
+    transposed = [bytes(x) for x in zip (*cipher_list)]
+    print(f' This is the transposed text \n {transposed}\n')
+
+    print(f'this is the first element of the cipher_list: {cipher_list[0]}\n')
+    print(f'this is the first element of the transposed text: {transposed[0]}\n')
+    print(len(transposed)) 
+     
+    return transposed
 
 def break_repeating(cipher:bytes) -> dict:
     
-    # for key in range(2,40):
-    #     print(key)
-    #     print(guess_key_size(cipher,key))
-    best_guess= [guess_key_size(cipher,key) for key in range(2,40)]
+    
+    # calculate the most probable keysize
+    key_size_guess= [guess_key_size(cipher,key) for key in range(2,40)]
+    # get the key with the lowest score
+    best_guess = min(key_size_guess, key=lambda x: x['keyscore'])
     print(best_guess)
-    best_guess=min(best_guess)
-    print(best_guess)
+    # Transpose the cipher text
+    transposed = transpose_cipher(cipher, best_guess['keysize'])
+    
+
+
 
 
 
