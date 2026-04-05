@@ -70,6 +70,11 @@ def transpose_cipher(cipher:bytes, keysize:int) -> list:
      
     return transposed
 
+
+
+
+# the function does not yet return the corret
+# dict but only a bytes hex string
 def break_repeating(cipher:bytes) -> dict:
     
     
@@ -99,8 +104,7 @@ def break_repeating(cipher:bytes) -> dict:
     print(key)
 
     # We now have our key and can simply decrypt it with our repeating key XOR function from challenge 05
-    plain = repeating_xor(cipher, key)
-    return plain
+    return repeating_xor(cipher, key)
 
 
 if __name__ == "__main__":
@@ -123,8 +127,10 @@ if __name__ == "__main__":
 
     plain = break_repeating(cipher_text)
     # as hex 
-    print(plain)
+    # print(plain)
     # as text bytes
-    print(bytes.fromhex(plain.decode()))
-
+    # print(bytes.fromhex(plain.decode()))
+    # as text string
+    
+    print(bytes.fromhex(plain.decode()).decode())
 
