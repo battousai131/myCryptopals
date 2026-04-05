@@ -1,4 +1,5 @@
 from _3singleByteXOR import single_byte_xor_2
+from _5implement_repeating_key_XOR import repeating_xor
 import base64
 from itertools import cycle, combinations
 
@@ -46,10 +47,9 @@ def guess_key_size(cipher:bytes, keysize:int) -> dict:
     return keyobject
 
 def transpose_cipher(cipher:bytes, keysize:int) -> list:
-    print(cipher) 
     cipher_chunks = [cipher[i:i+keysize] for i in range(0, len(cipher),keysize)]
-    print(len(cipher_chunks[0]))
-    print(f'this are your chunks: {cipher_chunks}\n')
+    # print(len(cipher_chunks[0]))
+    # print(f'this are your chunks: {cipher_chunks}\n')
     # we need a list of lists
     cipher_list = [list(chunk) for chunk in cipher_chunks]
 
@@ -58,19 +58,15 @@ def transpose_cipher(cipher:bytes, keysize:int) -> list:
         # print(list(block))
         if len(block) < keysize:
             print(f'there is block with the wrong length')
+            print(f'we add 0 as padding')
             block += [0] * (keysize -len(block))
             cipher_list[-1] = block
     
 
-    print(f'the length of the cipher list of lists is :{len(cipher_list)}\n \n')
-    print(f'This is the cipher list in a list: \n {cipher_list}\n \n')
+    # print(f'the length of the cipher list of lists is :{len(cipher_list)}\n \n')
+    # print(f'This is the cipher list in a list: \n {cipher_list}\n \n')
     # the * is key to unpack the list of lists
     transposed = [bytes(x) for x in zip (*cipher_list)]
-    print(f' This is the transposed text \n {transposed}\n')
-
-    print(f'this is the first element of the cipher_list: {cipher_list[0]}\n')
-    print(f'this is the first element of the transposed text: {transposed[0]}\n')
-    print(len(transposed)) 
      
     return transposed
 
@@ -99,11 +95,12 @@ def break_repeating(cipher:bytes) -> dict:
     #     print(key)
     #
       
-    key = ''.join([chr(single_byte_xor_2(key_seg)['key'][0]) for key_seg in transposed])
-    print(key)    
+    key = bytes([(single_byte_xor_2(key_seg)['key'][0]) for key_seg in transposed])
+    print(key)
 
-    
-
+    # We now have our key and can simply decrypt it with our repeating key XOR function from challenge 05
+    plain = repeating_xor(cipher, key)
+    return plain
 
 
 if __name__ == "__main__":
@@ -117,7 +114,7 @@ if __name__ == "__main__":
     string1 = b'this is a test'
     string2 = b'wokka wokka!!!'
     test = cal_hamming_distance(string1,string2)
-    print(f'The hamming distance of the test strings is:{test}')
+    # print(f'The hamming distance of the test strings is:{test}')
     # The challenge is setting the keysize from 2 to 40
     
 
@@ -125,6 +122,9 @@ if __name__ == "__main__":
 
 
     plain = break_repeating(cipher_text)
+    # as hex 
     print(plain)
+    # as text bytes
+    print(bytes.fromhex(plain.decode()))
 
 

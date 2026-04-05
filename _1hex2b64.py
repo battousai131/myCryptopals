@@ -1,7 +1,7 @@
 import base64
 
 def hex2b64(byte_string:bytes)-> str:
-    return base64.b64encode(bytes.fromhex(string)).decode()
+    return base64.b64encode(bytes.fromhex(byte_string)).decode()
 
 
 
